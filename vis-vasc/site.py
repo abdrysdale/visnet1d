@@ -37,32 +37,37 @@ def get_figure(value):
     return fig
 
 app.layout = html.Div([
-    html.Div(
-        children=[
-            html.Label('Slider'),
-            dcc.Slider(
-                min=0, 
-                max=2 * np.pi, 
-                value=0,
-                vertical=False,
-                id="slider-x",
-            ),
-            html.Div(id="slider-x-label"),
-        ],
-    ),
-    html.Div(
-        children=[
-            html.H1(
-                children='Simple plot',
-                style={
-                    'textAlign': 'center',
-                },
-            ),
-            dcc.Graph( id='graph-x'),
-        ],
-    ),
-],
-)
+    html.Div([
+        html.Div([
+            "Input: ",
+            dcc.Input(id="text_input", value="Empty", type="text"),
+        ]),
+        html.Div(
+            children=[
+                html.Label('Slider'),
+                dcc.Slider(
+                    min=0, 
+                    max=2 * np.pi, 
+                    value=0,
+                    vertical=False,
+                    id="slider-x",
+                ),
+                html.Div(id="slider-x-label"),
+            ],
+        ),
+        html.Div(
+            children=[
+                html.H1(
+                    children='Simple plot',
+                    style={
+                        'textAlign': 'center',
+                    },
+                ),
+                dcc.Graph( id='graph-x'),
+            ],
+        ),
+    ]),
+])
 
 
 
