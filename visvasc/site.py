@@ -38,12 +38,16 @@ class Site:
         self.function_kwargs = self.get_kwargs(input_dict_list)
 
         self.app.layout = html.Div([
-            visvasc.layout.inputs_from_dict_list(
-                input_dict_list, style={'padding':10, 'flex':1}
-            ),
             html.Div([
+                html.H1("Inputs"),
+                visvasc.layout.inputs_from_dict_list(
+                    input_dict_list, style={'padding':10, 'flex':1}
+                ),
+            ], style={'padding':10, 'flex':1}),
+            html.Div([
+                html.H1("Graphs"),
                 html.Div([
-                    html.Label('Slider'),
+                    html.Label('X position'),
                     dcc.Slider(
                         min=0, 
                         max=2 * np.pi, 
@@ -54,13 +58,21 @@ class Site:
                     html.Div(id="slider-x-label"),
                 ]),
                 html.Div([
-                    html.H1(
-                        children='Simple plot',
-                        style={
-                            'textAlign': 'center',
-                        },
+                    dcc.Graph(id='graph-x'),
+                ]),
+                html.Div([
+                    html.Label('T position'),
+                    dcc.Slider(
+                        min=0, 
+                        max=2 * np.pi, 
+                        value=0,
+                        vertical=False,
+                        id="slider-t",
                     ),
-                    dcc.Graph( id='graph-x'),
+                    html.Div(id="slider-t-label"),
+                ]),
+                html.Div([
+                    dcc.Graph(id='graph-t'),
                 ]),
             ], style={'padding':10, 'flex':1}),
         ], style={'display': 'flex', 'flex-direction': 'row'})
@@ -81,7 +93,7 @@ class Site:
             Input('slider-x', 'value'),
             *inputs,
         )
-        def _get_figure(x, *input_kwarg_values):
+        def _get_figure_x(x, *input_kwarg_values):
             """Plots the figure with up to date values"""
 
             # Updates internal function_kwargs
@@ -93,7 +105,34 @@ class Site:
                 "Time (s)" : t,
                 "Predicted" : y,
             })
-            fig = px.line(df, x="Time (s)", y="Predicted", title="Output")
+            fig = px.line(df, x="Time (s)", y="Predicted", title="Fixed x")
+            return fig
+
+        @self.app.callback(
+            Output('slider-t-label', 'children'),
+            Input('slider-t', 'value')
+        )
+        def _update_slider(value):
+            return 't = {}'.format(value)
+
+        @self.app.callback(
+            Output('graph-t', 'figure'),
+            Input('slider-t', 'value'),
+            *inputs,
+        )
+        def _get_figure_t(t, *input_kwarg_values):
+            """Plots the figure with up to date values"""
+
+            # Updates internal function_kwargs
+            self.update_kwargs(input_kwarg_keys, input_kwarg_values) 
+
+            x = np.linspace(0, 2*np.pi, 100)
+            y = self.function(x, t, **self.function_kwargs)
+            df = pd.DataFrame({
+                "Axial position (cm)" : x,
+                "Predicted" : y,
+            })
+            fig = px.line(df, x="Axial position (cm)", y="Predicted", title="Fixed t")
             return fig
 
     def get_kwargs(self, input_dict_list):
@@ -139,13 +178,13 @@ if __name__ == "__main__":
 
     input_dict_list = [
         {
-            "name" : "Sine coef",
+            "name" : "Amplitude",
             "id" : "a",
             "value" : 1,
             "type" : "number",
         },
         {
-            "name" : "Cosine coef",
+            "name" : "Period",
             "id" : "b",
             "value" : 2,
             "type" : "number",
@@ -154,7 +193,6 @@ if __name__ == "__main__":
 
     # Simple  function
     def foobar(x, t, a=2, b=3):
-        return a * np.sin(x) + b * np.cos(t)
-
+        return a * np.sin(x + t / b)
     site = Site(input_dict_list, foobar)
     site.app.run_server(debug=True)
