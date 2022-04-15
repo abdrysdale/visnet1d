@@ -35,6 +35,7 @@ class Site:
         self.input_dict_list = input_dict_list
         self.function = function
 
+        self.function_kwargs = self.get_kwargs(input_dict_list)
 
         self.app.layout = html.Div([
             visvasc.layout.inputs_from_dict_list(
@@ -64,6 +65,9 @@ class Site:
             ], style={'padding':10, 'flex':1}),
         ], style={'display': 'flex', 'flex-direction': 'row'})
 
+        inputs = [Input(item["id"], 'value') for item in input_dict_list]
+        input_kwarg_keys = [item["id"] for item in input_dict_list]
+
         ### Callback functions ###
         @self.app.callback(
             Output('slider-x-label', 'children'),
@@ -75,16 +79,61 @@ class Site:
         @self.app.callback(
             Output('graph-x', 'figure'),
             Input('slider-x', 'value'),
+            *inputs,
         )
-        def _get_figure(value):
+        def _get_figure(x, *input_kwarg_values):
+            """Plots the figure with up to date values"""
+
+            # Updates internal function_kwargs
+            self.update_kwargs(input_kwarg_keys, input_kwarg_values) 
+
             t = np.linspace(0, 2*np.pi, 100)
-            y = self.function(value, t)
+            y = self.function(x, t, **self.function_kwargs)
             df = pd.DataFrame({
                 "Time (s)" : t,
                 "Predicted" : y,
             })
             fig = px.line(df, x="Time (s)", y="Predicted", title="Output")
             return fig
+
+    def get_kwargs(self, input_dict_list):
+        """Gets a dict of kwarg from a list of dictionaries
+
+        Args:
+            input_dict_list (list) : A list of dictionaries with the format "id" : "value".
+
+        Returns:
+            kwarg_dict (dict) : A dictionary of kwarg pairs.
+        """
+
+        kwarg_dict = {}
+        for item in input_dict_list:
+            key, value = item["id"], item["value"]
+            kwarg_dict[key] = value
+
+        return kwarg_dict
+
+    def update_kwargs(self, keys, values):
+        """Updates the function kwargs dictionary
+
+        Also updates internal property `self.function_kwargs`.
+
+        Args:
+            keys (list) : A list of function key word arguments.
+            values (list) : A list of associated values.
+                Expected to be in the same order as keys.
+
+        Returns:
+            function_kwargs (dict) : A dictionary of kwarg pairs.
+        """
+
+        function_kwargs = {}
+        for i, key in enumerate(keys):
+           function_kwargs[key] = values[i] 
+
+        self.function_kwargs = function_kwargs
+
+        return function_kwargs
 
 if __name__ == "__main__":
 
@@ -105,9 +154,7 @@ if __name__ == "__main__":
 
     # Simple  function
     def foobar(x, t, a=2, b=3):
-        A = a * np.random.rand(1) - 0.5
-        B = b * np.random.rand(1) - 0.5
-        return A * np.sin(x) + B * np.cos(t)
+        return a * np.sin(x) + b * np.cos(t)
 
     site = Site(input_dict_list, foobar)
     site.app.run_server(debug=True)
