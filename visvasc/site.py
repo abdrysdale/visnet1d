@@ -17,7 +17,7 @@ import visvasc
 
 class Site:
 
-    def __init__(self, input_dict_list, function):
+    def __init__(self, input_dict_list, function, vessel_locs):
         """ Initialises a site to visualise a vasculature network.
 
         Args:
@@ -26,20 +26,33 @@ class Site:
                 id (str) : Name to be passed to the function (also used as ID).
                 value (object) : Default value to be displayed to site.
                 type (str) : Type of the value.
-
             function (object) : A function that takes a set of kwarg arguments and produces an
                 output.
+            vessel_locs (dict) : A dictionary of each vessels start, stop and number of samples.
+                Expected as a dictionary with:
+                    "vessel_name" : [start, end, num]
+                for each vessel.
+                The whole contents are passed directly to numpy.linspace and hence positional
+                arguments can also be used.
         """
 
         self.app = Dash(__name__)
         self.input_dict_list = input_dict_list
         self.function = function
+        self.vessel_locs = vessel_locs
 
         self.function_kwargs = self.get_kwargs(input_dict_list)
+
+        vessels = list(vessel_locs.keys())
+        vessel_dd_id = "vessel-dropdown"
 
         self.app.layout = html.Div([
             html.Div([
                 html.H1("Inputs"),
+                html.Div([
+                    "Vessel: ",
+                    dcc.Dropdown(vessels, vessels[0], id=vessel_dd_id),
+                ]),
                 visvasc.layout.inputs_from_dict_list(
                     input_dict_list, style={'padding':10, 'flex':1}
                 ),
@@ -49,8 +62,8 @@ class Site:
                 html.Div([
                     html.Label('X position'),
                     dcc.Slider(
-                        min=0, 
-                        max=2 * np.pi, 
+                        min=0,
+                        max=1,
                         value=0,
                         vertical=False,
                         id="slider-x",
@@ -63,8 +76,8 @@ class Site:
                 html.Div([
                     html.Label('T position'),
                     dcc.Slider(
-                        min=0, 
-                        max=2 * np.pi, 
+                        min=0,
+                        max=2 * np.pi,
                         value=0,
                         vertical=False,
                         id="slider-t",
@@ -82,11 +95,25 @@ class Site:
 
         ### Callback functions ###
         @self.app.callback(
-            Output('slider-x-label', 'children'),
-            Input('slider-x', 'value')
+            Output('slider-x', 'min'),
+            Output('slider-x', 'max'),
+            Output('slider-x', 'value'),
+            Input(vessel_dd_id, 'value'),
         )
-        def _update_slider(value):
-            return 'x = {}'.format(value)
+        def _set_slider_range(vessel_key):
+            v_start, v_end = vessel_locs[vessel_key][:2]
+            v_mid = (v_start + v_end) / 2
+            return v_start, v_end, v_mid
+
+        @self.app.callback(
+            Output('slider-x-label', 'children'),
+            Input('slider-x', 'value'),
+            Input(vessel_dd_id, 'value'),
+        )
+        def _update_slider(x_pos, vessel_key):
+            v_start, v_end = vessel_locs[vessel_key][:2]
+            x_percentage = (x_pos - v_start) / (v_end - v_start) * 100
+            return f"x = {x_percentage:.0f}%"
 
         @self.app.callback(
             Output('graph-x', 'figure'),
@@ -118,15 +145,16 @@ class Site:
         @self.app.callback(
             Output('graph-t', 'figure'),
             Input('slider-t', 'value'),
+            Input(vessel_dd_id, 'value'),
             *inputs,
         )
-        def _get_figure_t(t, *input_kwarg_values):
+        def _get_figure_t(t, vessel_key, *input_kwarg_values):
             """Plots the figure with up to date values"""
 
             # Updates internal function_kwargs
             self.update_kwargs(input_kwarg_keys, input_kwarg_values) 
 
-            x = np.linspace(0, 2*np.pi, 100)
+            x = np.linspace(*vessel_locs[vessel_key])
             y = self.function(x, t, **self.function_kwargs)
             df = pd.DataFrame({
                 "Axial position (cm)" : x,
@@ -191,8 +219,13 @@ if __name__ == "__main__":
         },
     ]
 
+    vessel_locs = {
+            "Vessel 1" : [0, np.pi, 1000],
+            "Vessel 2" : [np.pi, 2 * np.pi, 1000],
+    }
+
     # Simple  function
     def foobar(x, t, a=2, b=3):
         return a * np.sin(x + t / b)
-    site = Site(input_dict_list, foobar)
+    site = Site(input_dict_list, foobar, vessel_locs)
     site.app.run_server(debug=True)
