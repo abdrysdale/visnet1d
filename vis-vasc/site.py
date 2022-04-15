@@ -8,8 +8,8 @@ import pandas as pd
 
 app = Dash(__name__)
 
-# Simple placeholder function
-def placeholder_function(x, t, a=2, b=3):
+# Simple  function
+def foobar(x, t, a=2, b=3):
     A = a * np.random.rand(1) - 0.5
     B = b * np.random.rand(1) - 0.5
     return A * np.sin(x) + B * np.cos(t)
@@ -28,7 +28,7 @@ def update_slider(value):
 )
 def get_figure(value):
     t = np.linspace(0, 2*np.pi, 100)
-    y = placeholder_function(value, t)
+    y = foobar(value, t)
     df = pd.DataFrame({
         "Time (s)" : t,
         "Predicted" : y,
@@ -38,10 +38,12 @@ def get_figure(value):
 
 app.layout = html.Div([
     html.Div([
-        html.Div([
-            "Input: ",
-            dcc.Input(id="text_input", value="Empty", type="text"),
-        ]),
+        "Input: ",
+        dcc.Input(id="text_input", value="Empty", type="text"),
+    ], 
+    style={'padding':10, 'flex':1},
+    ),
+    html.Div([
         html.Div(
             children=[
                 html.Label('Slider'),
@@ -66,8 +68,12 @@ app.layout = html.Div([
                 dcc.Graph( id='graph-x'),
             ],
         ),
-    ]),
-])
+    ],
+    style={'padding':10, 'flex':1},
+    ),
+], 
+style={'display': 'flex', 'flex-direction': 'row'},
+)
 
 
 
