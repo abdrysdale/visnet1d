@@ -101,8 +101,9 @@ class Site:
             Input(vessel_dd_id, 'value'),
         )
         def _set_slider_range(vessel_key):
-            v_start, v_end = vessel_locs[vessel_key][:2]
-            v_mid = (v_start + v_end) / 2
+            v_start, v_end = self.get_relative_x(*vessel_locs[vessel_key][:2])
+            v_mid = (v_end - v_start) / 2
+
             return v_start, v_end, v_mid
 
         @self.app.callback(
@@ -111,7 +112,7 @@ class Site:
             Input(vessel_dd_id, 'value'),
         )
         def _update_slider(x_pos, vessel_key):
-            v_start, v_end = vessel_locs[vessel_key][:2]
+            v_start, v_end = self.get_relative_x(*vessel_locs[vessel_key][:2])
             x_percentage = (x_pos - v_start) / (v_end - v_start) * 100
             return f"x = {x_percentage:.0f}%"
 
@@ -156,8 +157,10 @@ class Site:
 
             x = np.linspace(*vessel_locs[vessel_key])
             y = self.function(x, t, **self.function_kwargs)
+
+            x_rel = np.linspace(*self.get_relative_x(*vessel_locs[vessel_key][:2]), len(x))
             df = pd.DataFrame({
-                "Axial position (cm)" : x,
+                "Axial position (cm)" : x_rel,
                 "Predicted" : y,
             })
             fig = px.line(df, x="Axial position (cm)", y="Predicted", title="Fixed t")
@@ -202,6 +205,10 @@ class Site:
 
         return function_kwargs
 
+    def get_relative_x(self, start, end):
+        """Gets the relative distance between a start and an end"""
+        return 0, end - start
+
 if __name__ == "__main__":
 
     input_dict_list = [
@@ -221,7 +228,7 @@ if __name__ == "__main__":
 
     vessel_locs = {
             "Vessel 1" : [0, np.pi, 1000],
-            "Vessel 2" : [np.pi, 2 * np.pi, 1000],
+            "Vessel 2" : [np.pi, 3 * np.pi, 1000],
     }
 
     # Simple  function
