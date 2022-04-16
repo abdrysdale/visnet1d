@@ -19,7 +19,7 @@ import visvasc
 class Site:
     """Site class that handles the dash web app"""
 
-    def __init__(self, input_dict_list, function, vessel_locs, t_max=10):
+    def __init__(self, input_dict_list, function, vessel_locs, **kwargs):
         """ Initialises a site to visualise a vasculature network.
 
         Args:
@@ -36,9 +36,20 @@ class Site:
                 for each vessel.
                 The whole contents are passed directly to numpy.linspace and hence positional
                 arguments can also be used.
+
+        kwargs:
             t_max (float, optional) : The maximum time at which to evaluate the function.
                 Defaults to 10.
+            x_plot (function, optional) : The function to plot the static x graph.
+                Defaults to visvasc.site._plot_x().
+            t_plot (function, optional) : The function to plot the static t graph.
+                Defaults to visvasc.site._plot_t().
         """
+
+        # Loads keyword arguments
+        self.t_max = kwargs.get('t_max', 10)
+        self.x_plot = kwargs.get('x_plot', _plot_x)
+        self.t_plot = kwargs.get('t_plot', _plot_t)
 
         self.app = Dash(__name__)
         self.input_dict_list = input_dict_list
@@ -50,7 +61,6 @@ class Site:
         vessels = list(vessel_locs.keys())
         vessel_dd_id = "vessel-dropdown"
 
-        self.t_max = t_max
 
         self.app.layout = html.Div([
             html.Div([
@@ -135,19 +145,12 @@ class Site:
         def _get_figure_x(x, t_max, *input_kwarg_values): # pylint: disable=invalid-name
             """Plots the figure with up to date values"""
 
-            # Updates internal function_kwargs
+            # Updates internal variables
             self.update_kwargs(input_kwarg_keys, input_kwarg_values)
-
+            self.x = x
             self.t_max = t_max
 
-            t = np.linspace(0, self.t_max, 100)             # pylint: disable=invalid-name
-            y = self.function(x, t, **self.function_kwargs) # pylint: disable=invalid-name
-            data = pd.DataFrame({
-                "Time (s)" : t,
-                "Predicted" : y,
-            })
-            fig = px.line(data, x="Time (s)", y="Predicted", title="Fixed x")
-            return fig
+            return self.x_plot(self)
 
         @self.app.callback(
             Output('slider-t', 'max'),
@@ -176,17 +179,11 @@ class Site:
 
             # Updates internal function_kwargs
             self.update_kwargs(input_kwarg_keys, input_kwarg_values)
+            self.t = t
+            self.vessel_key = vessel_key
 
-            x = np.linspace(*vessel_locs[vessel_key])           # pylint: disable=invalid-name
-            y = self.function(x, t, **self.function_kwargs)     # pylint: disable=invalid-name
+            return self.t_plot(self)
 
-            x_rel = np.linspace(*get_relative_x(*vessel_locs[vessel_key][:2]), len(x))
-            data = pd.DataFrame({
-                "Axial position (cm)" : x_rel,
-                "Predicted" : y,
-            })
-            fig = px.line(data, x="Axial position (cm)", y="Predicted", title="Fixed t")
-            return fig
 
     def update_kwargs(self, keys, values):
         """Updates the function kwargs dictionary
@@ -237,3 +234,44 @@ def get_kwargs(input_dict_list):
 def get_relative_x(start, end):
     """Gets the relative distance between a start and an end"""
     return 0, end - start
+
+def _plot_x(site):
+    """ Plots the graph with fixed x
+
+    Args:
+        site (visvasc.site.Site object) : Used for containing internal variables.
+    
+    Returns:
+        fig (plotly figure) : Figure to displayed to the site.
+    """
+
+    t = np.linspace(0, site.t_max, 100)                     # pylint: disable=invalid-name
+    y = site.function(site.x, t, **site.function_kwargs)    # pylint: disable=invalid-name
+    data = pd.DataFrame({
+        "Time (s)" : t,
+        "Predicted" : y,
+    })
+    fig = px.line(data, x="Time (s)", y="Predicted", title="Fixed x")
+
+    return fig
+
+def _plot_t(site):
+    """ Plots the graph with fixed t
+
+    Args:
+        site (visvasc.site.Site object) : Used for containing internal variables.
+    
+    Returns:
+        fig (plotly figure) : Figure to displayed to the site.
+    """
+
+    x = np.linspace(*site.vessel_locs[site.vessel_key])     # pylint: disable=invalid-name
+    y = site.function(x, site.t, **site.function_kwargs)    # pylint: disable=invalid-name
+
+    x_rel = np.linspace(*get_relative_x(*site.vessel_locs[site.vessel_key][:2]), len(x))
+    data = pd.DataFrame({
+        "Axial position (cm)" : x_rel,
+        "Predicted" : y,
+    })
+    fig = px.line(data, x="Axial position (cm)", y="Predicted", title="Fixed t")
+    return fig
