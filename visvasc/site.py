@@ -1,3 +1,4 @@
+"""Main module for the site class"""
 #! /usr/bin/env python
 
 # Python imports
@@ -16,6 +17,7 @@ sys.path.append(BASE_PATH)
 import visvasc
 
 class Site:
+    """Site class that handles the dash web app"""
 
     def __init__(self, input_dict_list, function, vessel_locs, t_max=10):
         """ Initialises a site to visualise a vasculature network.
@@ -43,7 +45,7 @@ class Site:
         self.function = function
         self.vessel_locs = vessel_locs
 
-        self.function_kwargs = self.get_kwargs(input_dict_list)
+        self.function_kwargs = get_kwargs(input_dict_list)
 
         vessels = list(vessel_locs.keys())
         vessel_dd_id = "vessel-dropdown"
@@ -109,7 +111,7 @@ class Site:
             Input(vessel_dd_id, 'value'),
         )
         def _set_slider_range(vessel_key):
-            v_start, v_end = self.get_relative_x(*vessel_locs[vessel_key][:2])
+            v_start, v_end = get_relative_x(*vessel_locs[vessel_key][:2])
             v_mid = (v_end - v_start) / 2
 
             return v_start, v_end, v_mid
@@ -120,7 +122,7 @@ class Site:
             Input(vessel_dd_id, 'value'),
         )
         def _update_slider(x_pos, vessel_key):
-            v_start, v_end = self.get_relative_x(*vessel_locs[vessel_key][:2])
+            v_start, v_end = get_relative_x(*vessel_locs[vessel_key][:2])
             x_percentage = (x_pos - v_start) / (v_end - v_start) * 100
             return f"x = {x_percentage:.0f}%"
 
@@ -130,21 +132,21 @@ class Site:
             Input('T_max', 'value'),
             *inputs,
         )
-        def _get_figure_x(x, t_max, *input_kwarg_values):
+        def _get_figure_x(x, t_max, *input_kwarg_values): # pylint: disable=invalid-name
             """Plots the figure with up to date values"""
 
             # Updates internal function_kwargs
-            self.update_kwargs(input_kwarg_keys, input_kwarg_values) 
+            self.update_kwargs(input_kwarg_keys, input_kwarg_values)
 
             self.t_max = t_max
 
-            t = np.linspace(0, self.t_max, 100)
-            y = self.function(x, t, **self.function_kwargs)
-            df = pd.DataFrame({
+            t = np.linspace(0, self.t_max, 100)             # pylint: disable=invalid-name
+            y = self.function(x, t, **self.function_kwargs) # pylint: disable=invalid-name
+            data = pd.DataFrame({
                 "Time (s)" : t,
                 "Predicted" : y,
             })
-            fig = px.line(df, x="Time (s)", y="Predicted", title="Fixed x")
+            fig = px.line(data, x="Time (s)", y="Predicted", title="Fixed x")
             return fig
 
         @self.app.callback(
@@ -159,7 +161,7 @@ class Site:
             Input('slider-t', 'value'),
             Input('T_max', 'value'),
         )
-        def _update_slider(t, t_max):
+        def _update_slider(t, t_max):   # pylint: disable=invalid-name
             t_val = t if t < t_max else t_max
             return f"t = {t_val}"
 
@@ -169,39 +171,22 @@ class Site:
             Input(vessel_dd_id, 'value'),
             *inputs,
         )
-        def _get_figure_t(t, vessel_key, *input_kwarg_values):
+        def _get_figure_t(t, vessel_key, *input_kwarg_values): # pylint: disable=invalid-name
             """Plots the figure with up to date values"""
 
             # Updates internal function_kwargs
-            self.update_kwargs(input_kwarg_keys, input_kwarg_values) 
+            self.update_kwargs(input_kwarg_keys, input_kwarg_values)
 
-            x = np.linspace(*vessel_locs[vessel_key])
-            y = self.function(x, t, **self.function_kwargs)
+            x = np.linspace(*vessel_locs[vessel_key])           # pylint: disable=invalid-name
+            y = self.function(x, t, **self.function_kwargs)     # pylint: disable=invalid-name
 
-            x_rel = np.linspace(*self.get_relative_x(*vessel_locs[vessel_key][:2]), len(x))
-            df = pd.DataFrame({
+            x_rel = np.linspace(*get_relative_x(*vessel_locs[vessel_key][:2]), len(x))
+            data = pd.DataFrame({
                 "Axial position (cm)" : x_rel,
                 "Predicted" : y,
             })
-            fig = px.line(df, x="Axial position (cm)", y="Predicted", title="Fixed t")
+            fig = px.line(data, x="Axial position (cm)", y="Predicted", title="Fixed t")
             return fig
-
-    def get_kwargs(self, input_dict_list):
-        """Gets a dict of kwarg from a list of dictionaries
-
-        Args:
-            input_dict_list (list) : A list of dictionaries with the format "id" : "value".
-
-        Returns:
-            kwarg_dict (dict) : A dictionary of kwarg pairs.
-        """
-
-        kwarg_dict = {}
-        for item in input_dict_list:
-            key, value = item["id"], item["value"]
-            kwarg_dict[key] = value
-
-        return kwarg_dict
 
     def update_kwargs(self, keys, values):
         """Updates the function kwargs dictionary
@@ -219,40 +204,36 @@ class Site:
 
         function_kwargs = {}
         for i, key in enumerate(keys):
-           function_kwargs[key] = values[i] 
+            function_kwargs[key] = values[i]
 
         self.function_kwargs = function_kwargs
 
         return function_kwargs
 
-    def get_relative_x(self, start, end):
-        """Gets the relative distance between a start and an end"""
-        return 0, end - start
+    def run(self, **kwargs):
+        """Runs the server
 
-if __name__ == "__main__":
+        Key word arguments are directly passed to self.app.run_server()
+        """
+        return self.app.run_server(**kwargs)
 
-    input_dict_list = [
-        {
-            "name" : "Amplitude",
-            "id" : "a",
-            "value" : 1,
-            "type" : "number",
-        },
-        {
-            "name" : "Period",
-            "id" : "b",
-            "value" : 2,
-            "type" : "number",
-        },
-    ]
+def get_kwargs(input_dict_list):
+    """Gets a dict of kwarg from a list of dictionaries
 
-    vessel_locs = {
-            "Vessel 1" : [0, np.pi, 1000],
-            "Vessel 2" : [np.pi, 3 * np.pi, 1000],
-    }
+    Args:
+        input_dict_list (list) : A list of dictionaries with the format "id" : "value".
 
-    # Simple  function
-    def foobar(x, t, a=2, b=3):
-        return a * np.sin(x + t / b)
-    site = Site(input_dict_list, foobar, vessel_locs, t_max=10)
-    site.app.run_server(debug=True)
+    Returns:
+        kwarg_dict (dict) : A dictionary of kwarg pairs.
+    """
+
+    kwarg_dict = {}
+    for item in input_dict_list:
+        key, value = item["id"], item["value"]
+        kwarg_dict[key] = value
+
+    return kwarg_dict
+
+def get_relative_x(start, end):
+    """Gets the relative distance between a start and an end"""
+    return 0, end - start
