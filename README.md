@@ -16,7 +16,7 @@ For examples see the `examples/` directory.
 
 ## Contributing
 
-- [ ] Write a contributing guide.
+- For contributing guidelines see [CONTRIBUTING](CONTRIBUTING.md).
 
 ## Documentation
 
