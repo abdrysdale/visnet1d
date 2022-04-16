@@ -17,7 +17,7 @@ import visvasc
 
 class Site:
 
-    def __init__(self, input_dict_list, function, vessel_locs):
+    def __init__(self, input_dict_list, function, vessel_locs, t_max=10):
         """ Initialises a site to visualise a vasculature network.
 
         Args:
@@ -34,6 +34,8 @@ class Site:
                 for each vessel.
                 The whole contents are passed directly to numpy.linspace and hence positional
                 arguments can also be used.
+            t_max (float, optional) : The maximum time at which to evaluate the function.
+                Defaults to 10.
         """
 
         self.app = Dash(__name__)
@@ -46,12 +48,18 @@ class Site:
         vessels = list(vessel_locs.keys())
         vessel_dd_id = "vessel-dropdown"
 
+        self.t_max = t_max
+
         self.app.layout = html.Div([
             html.Div([
                 html.H1("Inputs"),
                 html.Div([
                     "Vessel: ",
                     dcc.Dropdown(vessels, vessels[0], id=vessel_dd_id),
+                ]),
+                html.Div([
+                    "Max time (s): ",
+                    dcc.Input(id="T_max", value=self.t_max, type="number"),
                 ]),
                 visvasc.layout.inputs_from_dict_list(
                     input_dict_list, style={'padding':10, 'flex':1}
@@ -77,7 +85,7 @@ class Site:
                     html.Label('T position'),
                     dcc.Slider(
                         min=0,
-                        max=2 * np.pi,
+                        max=self.t_max,
                         value=0,
                         vertical=False,
                         id="slider-t",
@@ -119,15 +127,18 @@ class Site:
         @self.app.callback(
             Output('graph-x', 'figure'),
             Input('slider-x', 'value'),
+            Input('T_max', 'value'),
             *inputs,
         )
-        def _get_figure_x(x, *input_kwarg_values):
+        def _get_figure_x(x, t_max, *input_kwarg_values):
             """Plots the figure with up to date values"""
 
             # Updates internal function_kwargs
             self.update_kwargs(input_kwarg_keys, input_kwarg_values) 
 
-            t = np.linspace(0, 2*np.pi, 100)
+            self.t_max = t_max
+
+            t = np.linspace(0, self.t_max, 100)
             y = self.function(x, t, **self.function_kwargs)
             df = pd.DataFrame({
                 "Time (s)" : t,
@@ -137,11 +148,20 @@ class Site:
             return fig
 
         @self.app.callback(
-            Output('slider-t-label', 'children'),
-            Input('slider-t', 'value')
+            Output('slider-t', 'max'),
+            Input('T_max', 'value'),
         )
-        def _update_slider(value):
-            return 't = {}'.format(value)
+        def _set_t_slider_max(t_max):
+            return t_max
+
+        @self.app.callback(
+            Output('slider-t-label', 'children'),
+            Input('slider-t', 'value'),
+            Input('T_max', 'value'),
+        )
+        def _update_slider(t, t_max):
+            t_val = t if t < t_max else t_max
+            return f"t = {t_val}"
 
         @self.app.callback(
             Output('graph-t', 'figure'),
@@ -234,5 +254,5 @@ if __name__ == "__main__":
     # Simple  function
     def foobar(x, t, a=2, b=3):
         return a * np.sin(x + t / b)
-    site = Site(input_dict_list, foobar, vessel_locs)
+    site = Site(input_dict_list, foobar, vessel_locs, t_max=10)
     site.app.run_server(debug=True)
