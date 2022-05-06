@@ -1,9 +1,11 @@
 [tool.poetry]
-name = "vis-vasc"
+name = "visvasc"
 version = "0.1.0"
 description = "A visualation tool for vasculature pressure and flow."
 authors = ["Alex <adrysdale@protonmail.com>"]
 license = "GPLv3+"
+repository = "https://gitlab.com/abdrysdale/vis-vasc"
+readme = "README.md"
 
 [tool.poetry.dependencies]
 python = "^3.9"
