@@ -196,3 +196,22 @@ def get_kwargs(input_dict_list):
 def get_relative_x(start, end):
     """Gets the relative distance between a start and an end"""
     return 0, end - start
+
+def get_static_function(output_mat, t, axis=0):
+    """Used for static inputs
+
+    Args:
+        output_mat (numpy array) : This is the output of some pre-run function.
+            The use cases would be explore this output at various locations with
+            the need to continually evaluate a function.
+        t (numpy array) : The time axis to return which is used for plotting.
+        axis (int, optional) : If axis is 0, returns output_mat[x, :].
+            Else returns output_mat[:, x].
+            Defaults to 0.
+
+    """
+    def fn(x, **kwargs):
+        if axis == 0:
+            return output_mat[int(x), :], t
+        return output_mat[:, int(x)]
+    return fn
