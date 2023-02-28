@@ -11,7 +11,7 @@ import pandas
 # Local imports
 BASE_PATH = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.append(BASE_PATH)
-import visvasc
+import visnet1d
 
 # Defines a simple function that takes a spatial and temporal argument
 # along with other keyword arguments
@@ -39,7 +39,7 @@ vessel_locs = {     # Vessel locations can be selected from a drop-down menu
         "Vessel 2" : [np.pi, 3 * np.pi, 1000],  # Number of steps are optional.
 }
 
-site = visvasc.site.Site(
+site = visnet1d.Site(
         input_dict_list,    # List of function inputs (each input has it's own dictionary).
         foobar,             # Function to plot.
         vessel_locs,        # Vessel locations to select.

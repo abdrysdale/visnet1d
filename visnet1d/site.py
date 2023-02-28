@@ -14,7 +14,7 @@ import pandas as pd
 # Local imports
 BASE_PATH = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.append(BASE_PATH)
-import visvasc
+import visnet1d
 
 class Site:
     """Site class that handles the dash web app"""
@@ -41,9 +41,9 @@ class Site:
             t_max (float, optional) : The maximum time at which to evaluate the function.
                 Defaults to 10.
             x_plot (function, optional) : The function to plot the static x graph.
-                Defaults to visvasc.site._plot_x().
+                Defaults to visnet1d.site._plot_x().
             t_plot (function, optional) : The function to plot the static t graph.
-                Defaults to visvasc.site._plot_t().
+                Defaults to visnet1d.site._plot_t().
         """
 
         # Loads keyword arguments
@@ -73,7 +73,7 @@ class Site:
                     "Max time (s): ",
                     dcc.Input(id="T_max", value=self.t_max, type="number"),
                 ]),
-                visvasc.layout.inputs_from_dict_list(
+                visnet1d.layout.inputs_from_dict_list(
                     input_dict_list, style={'padding':10, 'flex':1}
                 ),
             ], style={'padding':10, 'flex':1}),
@@ -239,7 +239,7 @@ def _plot_x(site):
     """ Plots the graph with fixed x
 
     Args:
-        site (visvasc.site.Site object) : Used for containing internal variables.
+        site (visnet1d.site.Site object) : Used for containing internal variables.
     
     Returns:
         fig (plotly figure) : Figure to displayed to the site.
@@ -259,7 +259,7 @@ def _plot_t(site):
     """ Plots the graph with fixed t
 
     Args:
-        site (visvasc.site.Site object) : Used for containing internal variables.
+        site (visnet1d.site.Site object) : Used for containing internal variables.
     
     Returns:
         fig (plotly figure) : Figure to displayed to the site.

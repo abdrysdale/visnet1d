@@ -1,10 +1,10 @@
 [tool.poetry]
-name = "visvasc"
+name = "VisNet1D"
 version = "0.1.0"
-description = "A visualation tool for vasculature pressure and flow."
+description = "A visualation tool for 1D networks"
 authors = ["Alex <adrysdale@protonmail.com>"]
 license = "GPLv3+"
-repository = "https://gitlab.com/abdrysdale/vis-vasc"
+repository = "https://gitlab.com/abdrysdale/visnet1d"
 readme = "README.md"
 
 [tool.poetry.dependencies]

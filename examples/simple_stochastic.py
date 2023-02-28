@@ -12,7 +12,7 @@ import pandas as pd
 # Local imports
 BASE_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.append(BASE_DIR)
-import visvasc
+import visnet1d
 
 # Sets pandas plotting backend
 pd.options.plotting.backend = "plotly"
@@ -81,7 +81,7 @@ def plot_t(site):
     x = np.linspace(*site.vessel_locs[site.vessel_key])         # pylint: disable=invalid-name
     y_mean, y_stdev = site.function(x, site.t, **site.function_kwargs)
     x_rel = np.linspace(
-        *visvasc.site.get_relative_x(*site.vessel_locs[site.vessel_key][:2]),
+        *visnet1d.site.get_relative_x(*site.vessel_locs[site.vessel_key][:2]),
         len(x),
     )
     data = pd.DataFrame({
@@ -148,7 +148,7 @@ vessel_locs = {     # Vessel locations can be selected from a drop-down menu
         "Vessel 3" : [3 * np.pi, 7 * np.pi, 1000],
 }
 
-site = visvasc.site.Site(
+site = visnet1d.Site(
         input_dict_list,    # List of function inputs (each input has it's own dictionary).
         dist_foobar,        # Function to plot.
         vessel_locs,        # Vessel locations to select.

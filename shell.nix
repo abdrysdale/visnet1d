@@ -8,5 +8,6 @@ pkgs.mkShell {
   ];
   shellHook = ''
 	alias gci="./hooks/pre-commit && git commit -n"
+    alias run="poetry run python"
 	'';
 }
