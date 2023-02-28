@@ -18,10 +18,11 @@ import visnet1d
 pd.options.plotting.backend = "plotly"
 
 # Defines a simple stochastic function
-def foobar(x, t, **kwargs):     # pylint: disable=invalid-name
+def foobar(x, **kwargs):     # pylint: disable=invalid-name
     """An example stochastic function"""
 
     # Gets keyword arguments
+    tmax = kwargs.get('tmax', 1)
     a_mean = kwargs.get('a_mean', 1)
     a_stdev = kwargs.get('a_stdev', 1)
     b_mean = kwargs.get('b_mean', 2)
@@ -29,39 +30,39 @@ def foobar(x, t, **kwargs):     # pylint: disable=invalid-name
     c_mean = kwargs.get('c_mean', 3)
     c_stdev = kwargs.get('c_stdev', 3)
 
+    t = np.linspace(0, tmax)
+
     # Gets a, b and c from a normal distribution
     rng = np.random.default_rng()
     a = rng.normal(loc=a_mean, scale=a_stdev)   # pylint: disable=invalid-name
     b = rng.normal(loc=b_mean, scale=b_stdev)   # pylint: disable=invalid-name
     c = rng.normal(loc=c_mean, scale=c_stdev)   # pylint: disable=invalid-name
 
-    return a * np.sin(2 * np.pi * x / b + 2 * np.pi * t / c)
+    y = a * np.sin(2 * np.pi * x / b + 2 * np.pi * t / c)
+    return y, t
 
 # Defines a wrapper function
-def dist_foobar(x, t, num_iter=200, **kwargs):  # pylint: disable=invalid-name
+def dist_foobar(x, num_iter=200, **kwargs):  # pylint: disable=invalid-name
     """Wrapper function that gets a distribution of results from foobar """
 
-    if isinstance(x, np.ndarray):
-        output_shape = [x.size, num_iter]
-    else:   # Lazily assumes that if x isn't an array then t must be <- fine for an example?
-        output_shape = [t.size, num_iter]
-
+    _, t = foobar(x, **kwargs)
+    output_shape = (t.size, num_iter)
     y_dist = np.zeros(output_shape)
+
     for i in range(num_iter):
-        y_dist[:, i] = foobar(x, t, **kwargs)
+        y_dist[:, i], _ = foobar(x, **kwargs)
 
     y_mean = np.mean(y_dist, axis=1)
     y_stdev = np.std(y_dist, axis=1)
 
-    return y_mean, y_stdev
+    return y_mean, y_stdev, t
 
 
 # Defines a function for plotting x
 def plot_x(site):
     """ Plots the graph with fixed x """
 
-    t = np.linspace(0, site.t_max, 100)     # pylint: disable=invalid-name
-    y_mean, y_stdev = site.function(site.x, t, **site.function_kwargs) 
+    y_mean, y_stdev, t = site.function(site.x, **site.function_kwargs) 
     data = pd.DataFrame({
         "Time (s)" : t,
         "Predicted" : y_mean,
@@ -70,28 +71,6 @@ def plot_x(site):
     })
     fig = data.plot(
         x="Time (s)", y=["Predicted", "-Stdev", "+Stdev"], title="Fixed x",
-    )
-    return fig
-
-
-# Defines a function for plotting t
-def plot_t(site):
-    """A function for plotting the static t graph"""
-
-    x = np.linspace(*site.vessel_locs[site.vessel_key])         # pylint: disable=invalid-name
-    y_mean, y_stdev = site.function(x, site.t, **site.function_kwargs)
-    x_rel = np.linspace(
-        *visnet1d.site.get_relative_x(*site.vessel_locs[site.vessel_key][:2]),
-        len(x),
-    )
-    data = pd.DataFrame({
-        "Axial position (cm)" : x_rel,
-        "Predicted" : y_mean,
-        "+Stdev" : y_mean + y_stdev,
-        "-Stdev" : y_mean - y_stdev,
-    })
-    fig = data.plot(
-        x="Axial position (cm)", y=["Predicted", "-Stdev", "+Stdev"], title="Fixed x",
     )
     return fig
 
@@ -140,21 +119,25 @@ input_dict_list = [
         "value" : .3,
         "type" : "number",
     },
+    {
+        "name" : "Maximum t",
+        "id" : "tmax",
+        "value": 1,
+        "type" : "number",
+    },
 ]
 
-vessel_locs = {     # Vessel locations can be selected from a drop-down menu
-        "Vessel 1" : [0, np.pi, 1000],          # [Start, End, Number of Steps]
-        "Vessel 2" : [np.pi, 3 * np.pi, 1000],  # Number of steps are optional.
-        "Vessel 3" : [3 * np.pi, 7 * np.pi, 1000],
+boundaries = {     # Locations can be selected from a drop-down menu
+        "Vessel 1" : [0, np.pi],          # [Start, End]
+        "Vessel 2" : [np.pi, 3 * np.pi],  
+        "Vessel 3" : [3 * np.pi, 7 * np.pi],
 }
 
 site = visnet1d.Site(
         input_dict_list,    # List of function inputs (each input has it's own dictionary).
         dist_foobar,        # Function to plot.
-        vessel_locs,        # Vessel locations to select.
-        t_max=10,           # Evaluates function from 0 to t_max.
-        x_plot=plot_x,      # Function for plotting with static x.
-        t_plot=plot_t,      # Function for plotting with static t.
+        boundaries,        # Vessel locations to select.
+        plot=plot_x,      # Function for plotting with static x.
 )
 
 # Runs the server with the default arguments - same as site.run()

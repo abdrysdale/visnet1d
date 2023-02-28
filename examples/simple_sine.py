@@ -13,10 +13,13 @@ BASE_PATH = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.append(BASE_PATH)
 import visnet1d
 
-# Defines a simple function that takes a spatial and temporal argument
-# along with other keyword arguments
-def foobar(x, t, a=2, b=3):
-    return a * np.sin(x + 2 * np.pi * t / b)
+# Defines a simple function that takes a spatial argument
+# along with other keyword arguments.
+# Must return two vectors! The x-axis and the y-axis.
+def foobar(x, tmax=1, a=2, b=3):
+    t = np.linspace(0, tmax, 100)
+    y = a * np.sin(x + 2 * np.pi * t / b)
+    return y, t
 
 # Defines a list for the function input arguments
 input_dict_list = [
@@ -32,18 +35,26 @@ input_dict_list = [
         "value" : 2,
         "type" : "number",
     },
+    {
+        "name" : "Maximum t",
+        "id" : "tmax",
+        "value": 1,
+        "type" : "number",
+    },
 ]
 
-vessel_locs = {     # Vessel locations can be selected from a drop-down menu
-        "Vessel 1" : [0, np.pi, 1000],          # [Start, End, Number of Steps]
-        "Vessel 2" : [np.pi, 3 * np.pi, 1000],  # Number of steps are optional.
+boundaries = {     # Locations can be selected from a drop-down menu
+        "Vessel 1" : [0, np.pi],          # [Start, End]
+        "Vessel 2" : [np.pi, 3 * np.pi],  
 }
 
 site = visnet1d.Site(
         input_dict_list,    # List of function inputs (each input has it's own dictionary).
         foobar,             # Function to plot.
-        vessel_locs,        # Vessel locations to select.
-        t_max=10,           # Evaluates function from 0 to t_max.
+        boundaries,         # Locations to select.
+        xlab="Time (s)",    # X-axis label
+        ylab="Response",    # Y-axis label
+        title="My title",   # Title
 )
 
 # Runs the server with the default arguments - same as site.run()

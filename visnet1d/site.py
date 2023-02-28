@@ -19,7 +19,7 @@ import visnet1d
 class Site:
     """Site class that handles the dash web app"""
 
-    def __init__(self, input_dict_list, function, vessel_locs, **kwargs):
+    def __init__(self, input_dict_list, function, boundaries, **kwargs):
         """ Initialises a site to visualise a vasculature network.
 
         Args:
@@ -30,48 +30,41 @@ class Site:
                 type (str) : Type of the value.
             function (object) : A function that takes a set of kwarg arguments and produces an
                 output.
-            vessel_locs (dict) : A dictionary of each vessels start, stop and number of samples.
+            boundaries (dict) : A dictionary of each location's start and end.
                 Expected as a dictionary with:
-                    "vessel_name" : [start, end, num]
-                for each vessel.
-                The whole contents are passed directly to numpy.linspace and hence positional
-                arguments can also be used.
-
+                    "location name" : [start, end]
+                for each location / edge.
         kwargs:
-            t_max (float, optional) : The maximum time at which to evaluate the function.
-                Defaults to 10.
-            x_plot (function, optional) : The function to plot the static x graph.
+            plot (function, optional) : The function to plot the graph.
                 Defaults to visnet1d.site._plot_x().
-            t_plot (function, optional) : The function to plot the static t graph.
-                Defaults to visnet1d.site._plot_t().
+            xlab (str, optional) : The label for the x-axis. Defaults to "Value".
+            ylab (str, optional) : The label for the y-ayis. Defaults to "Value".
+            title (str, optional) : The title of the plot. Defaults to "signal".
         """
 
         # Loads keyword arguments
-        self.t_max = kwargs.get('t_max', 10)
-        self.x_plot = kwargs.get('x_plot', _plot_x)
-        self.t_plot = kwargs.get('t_plot', _plot_t)
+        self.plot = kwargs.get('plot', None)
+        self.xlab = kwargs.get('xlab', "Value")
+        self.ylab = kwargs.get('ylab', "Time (s)")
+        self.title = kwargs.get('title', "Signal")
 
         self.app = Dash(__name__)
         self.input_dict_list = input_dict_list
         self.function = function
-        self.vessel_locs = vessel_locs
+        self.boundaries = boundaries
 
         self.function_kwargs = get_kwargs(input_dict_list)
 
-        vessels = list(vessel_locs.keys())
-        vessel_dd_id = "vessel-dropdown"
+        locs = list(boundaries.keys())
+        loc_dd_id = "loc-dropdown"
 
 
         self.app.layout = html.Div([
             html.Div([
                 html.H1("Inputs"),
                 html.Div([
-                    "Vessel: ",
-                    dcc.Dropdown(vessels, vessels[0], id=vessel_dd_id),
-                ]),
-                html.Div([
-                    "Max time (s): ",
-                    dcc.Input(id="T_max", value=self.t_max, type="number"),
+                    "Location: ",
+                    dcc.Dropdown(locs, locs[0], id=loc_dd_id),
                 ]),
                 visnet1d.layout.inputs_from_dict_list(
                     input_dict_list, style={'padding':10, 'flex':1}
@@ -93,20 +86,6 @@ class Site:
                 html.Div([
                     dcc.Graph(id='graph-x'),
                 ]),
-                html.Div([
-                    html.Label('T position'),
-                    dcc.Slider(
-                        min=0,
-                        max=self.t_max,
-                        value=0,
-                        vertical=False,
-                        id="slider-t",
-                    ),
-                    html.Div(id="slider-t-label"),
-                ]),
-                html.Div([
-                    dcc.Graph(id='graph-t'),
-                ]),
             ], style={'padding':10, 'flex':1}),
         ], style={'display': 'flex', 'flex-direction': 'row'})
 
@@ -118,10 +97,10 @@ class Site:
             Output('slider-x', 'min'),
             Output('slider-x', 'max'),
             Output('slider-x', 'value'),
-            Input(vessel_dd_id, 'value'),
+            Input(loc_dd_id, 'value'),
         )
-        def _set_slider_range(vessel_key):
-            v_start, v_end = get_relative_x(*vessel_locs[vessel_key][:2])
+        def _set_slider_range(loc_key):
+            v_start, v_end = get_relative_x(*boundaries[loc_key])
             v_mid = (v_end - v_start) / 2
 
             return v_start, v_end, v_mid
@@ -129,61 +108,28 @@ class Site:
         @self.app.callback(
             Output('slider-x-label', 'children'),
             Input('slider-x', 'value'),
-            Input(vessel_dd_id, 'value'),
+            Input(loc_dd_id, 'value'),
         )
-        def _update_slider(x_pos, vessel_key):
-            v_start, v_end = get_relative_x(*vessel_locs[vessel_key][:2])
+        def _update_slider(x_pos, loc_key):
+            v_start, v_end = get_relative_x(*boundaries[loc_key])
             x_percentage = (x_pos - v_start) / (v_end - v_start) * 100
             return f"x = {x_percentage:.0f}%"
 
         @self.app.callback(
             Output('graph-x', 'figure'),
             Input('slider-x', 'value'),
-            Input('T_max', 'value'),
             *inputs,
         )
-        def _get_figure_x(x, t_max, *input_kwarg_values): # pylint: disable=invalid-name
+        def _get_figure_x(x, *input_kwarg_values): # pylint: disable=invalid-name
             """Plots the figure with up to date values"""
 
             # Updates internal variables
             self.update_kwargs(input_kwarg_keys, input_kwarg_values)
             self.x = x
-            self.t_max = t_max
 
-            return self.x_plot(self)
-
-        @self.app.callback(
-            Output('slider-t', 'max'),
-            Input('T_max', 'value'),
-        )
-        def _set_t_slider_max(t_max):
-            return t_max
-
-        @self.app.callback(
-            Output('slider-t-label', 'children'),
-            Input('slider-t', 'value'),
-            Input('T_max', 'value'),
-        )
-        def _update_slider(t, t_max):   # pylint: disable=invalid-name
-            t_val = t if t < t_max else t_max
-            return f"t = {t_val}"
-
-        @self.app.callback(
-            Output('graph-t', 'figure'),
-            Input('slider-t', 'value'),
-            Input(vessel_dd_id, 'value'),
-            *inputs,
-        )
-        def _get_figure_t(t, vessel_key, *input_kwarg_values): # pylint: disable=invalid-name
-            """Plots the figure with up to date values"""
-
-            # Updates internal function_kwargs
-            self.update_kwargs(input_kwarg_keys, input_kwarg_values)
-            self.t = t
-            self.vessel_key = vessel_key
-
-            return self.t_plot(self)
-
+            if self.plot is None:
+                return self._plot()
+            return self.plot(self)
 
     def update_kwargs(self, keys, values):
         """Updates the function kwargs dictionary
@@ -214,6 +160,22 @@ class Site:
         """
         return self.app.run_server(**kwargs)
 
+    def _plot(self):
+        """ Plots the graph with fixed x
+
+        Returns:
+            fig (plotly figure) : Figure to displayed to the site.
+        """
+
+        y, x = self.function(self.x, **self.function_kwargs)    # pylint: disable=invalid-name
+        data = pd.DataFrame({
+            self.xlab : x,
+            self.ylab : y,
+        })
+        fig = px.line(data, x=self.xlab, y=self.ylab, title=self.title)
+
+        return fig
+
 def get_kwargs(input_dict_list):
     """Gets a dict of kwarg from a list of dictionaries
 
@@ -234,44 +196,3 @@ def get_kwargs(input_dict_list):
 def get_relative_x(start, end):
     """Gets the relative distance between a start and an end"""
     return 0, end - start
-
-def _plot_x(site):
-    """ Plots the graph with fixed x
-
-    Args:
-        site (visnet1d.site.Site object) : Used for containing internal variables.
-    
-    Returns:
-        fig (plotly figure) : Figure to displayed to the site.
-    """
-
-    t = np.linspace(0, site.t_max, 100)                     # pylint: disable=invalid-name
-    y = site.function(site.x, t, **site.function_kwargs)    # pylint: disable=invalid-name
-    data = pd.DataFrame({
-        "Time (s)" : t,
-        "Predicted" : y,
-    })
-    fig = px.line(data, x="Time (s)", y="Predicted", title="Fixed x")
-
-    return fig
-
-def _plot_t(site):
-    """ Plots the graph with fixed t
-
-    Args:
-        site (visnet1d.site.Site object) : Used for containing internal variables.
-    
-    Returns:
-        fig (plotly figure) : Figure to displayed to the site.
-    """
-
-    x = np.linspace(*site.vessel_locs[site.vessel_key])     # pylint: disable=invalid-name
-    y = site.function(x, site.t, **site.function_kwargs)    # pylint: disable=invalid-name
-
-    x_rel = np.linspace(*get_relative_x(*site.vessel_locs[site.vessel_key][:2]), len(x))
-    data = pd.DataFrame({
-        "Axial position (cm)" : x_rel,
-        "Predicted" : y,
-    })
-    fig = px.line(data, x="Axial position (cm)", y="Predicted", title="Fixed t")
-    return fig
