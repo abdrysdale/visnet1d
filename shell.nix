@@ -1,10 +1,10 @@
 { pkgs ? import <nixpkgs> {} }:
 pkgs.mkShell {
+  NIX_SHELL_PRESERVE_PROMPT=1;
   buildInputs = [
-    pkgs.black
-    pkgs.python39Packages.poetry
-    pkgs.python39Packages.numpy
-    pkgs.python39Packages.pandas
+    pkgs.poetry
+    pkgs.python310Packages.numpy
+    pkgs.python310Packages.pandas
   ];
   shellHook = ''
 	alias gci="./hooks/pre-commit && git commit -n"
