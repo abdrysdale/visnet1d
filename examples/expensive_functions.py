@@ -6,7 +6,7 @@ import os
 
 # Module imports
 import numpy as np
-import pandas
+import pandas as pd
 
 # Local imports
 BASE_PATH = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
