@@ -102,7 +102,7 @@ class Site:
                     ),
                 ]),
                 html.Div([
-                    dcc.Graph(id='graph-x'),
+                    dcc.Graph(id='graph-x', config={"editable" : True}),
                 ]),
             ], style={'padding':10, 'width': '80vw'}),
         ], style={'display': 'flex', 'flex-direction': 'col'})
