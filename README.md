@@ -25,13 +25,13 @@ Poetry installation instructions can be obtained from [here](https://python-poet
 
 ## Usage
 
-Vignetted is intended to be used to visualise signals across a 1-dimensional network at potentially multiple locations.
+VisNet1D is intended to be used to visualise signals across a 1-dimensional network at potentially multiple locations.
 It can either be used to explore an output of an other function, viewing signal(s) at different locations and comparing the results or it can be used to visualise the change in a function output due to a change in inputs.
 
 An example usage is shown below:
 
 First import the library:
-```{python}
+```python
 import visnet1d
 ```
 
@@ -40,7 +40,7 @@ Now we define a simple function that takes a spatial argument along with other k
 This function returns y as a function of t at some spatial point x.
 It must return two vectors to be compatible with the default plotting function.
 But don't worry! You can define your own plotting functions - we'll get to that later.
-```{python}
+```python
 def foobar(x, tmax=1, a=2, b=3):
     t = np.linspace(0, tmax, 100)
     y = a * np.sin(x + 2 * np.pi * t / b)
@@ -49,7 +49,7 @@ def foobar(x, tmax=1, a=2, b=3):
 
 Here we define a list for the function input arguments.
 These are used to display the inputs on the web-page and pass the results to the function `foobar`.
-```{python}
+```python
 input_dict_list = [
     {
         "name" : "Amplitude",   # Name to be displayed on the web app.
@@ -75,7 +75,7 @@ The allowed types that dash input accepts can be found [here](https://dash.plotl
 
 Next we need to define the boundaries that separate locations.
 To illustrate this, let's consider two vessels connected in series:
-```{python}
+```python
 boundaries = {     # Locations can be selected from a drop-down menu
         "Vessel 1" : [0, np.pi],          # [Start, End]
         "Vessel 2" : [np.pi, 3 * np.pi],  
@@ -83,7 +83,7 @@ boundaries = {     # Locations can be selected from a drop-down menu
 ```
 
 Now we create a site object and run the site.
-```{python}
+```python
 site = visnet1d.Site(
         foobar,             # Function to plot.
         boundaries,         # Locations to select.
@@ -103,7 +103,7 @@ Go to `127.0.0.1:8050` on your web browser view the webapp.
 Custom plot functions can be utilised using the `plot` keyword argument for the visnet1d.Site class.
 E.g.
 
-```{python}
+```python
 site = visnet.Site(
     my_function,
     my_boundaries,
@@ -134,7 +134,7 @@ For a very expensive function this isn't ideal.
 Moreover, there might be use case whereby the outputs of very complicated network have been produced by some other expensive function and you just wish to use VisNet1D to explore the output.
 
 Here's how you'd do something like that:
-```{python}
+```python
 fn = visnet1d.get_static_function(out_mat, t, axis=0)
 ```
 First use the inbuilt function `get_static_function()` to handle static outputs.
@@ -143,7 +143,7 @@ The output matrix might be something like a signal as a function of space and ti
 
 Moreover, as the outputs are static there are no function inputs so we can do away with the `input_dict_list` argument.
 This is done like so:
-```{python}
+```python
 site = visnet.Site(
     my_function,
     my_boundaries,
@@ -154,7 +154,7 @@ site = visnet.Site(
 ### Customising plots
 
 By default all the plots are editable and you can pass the x axis label, y axis label and title into the site object with the following:
-```{python}
+```python
 site = visnet.Site(
     my_function,
     my_boundaries,
