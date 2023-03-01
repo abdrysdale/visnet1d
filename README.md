@@ -135,7 +135,7 @@ Moreover, there might be use case whereby the outputs of very complicated networ
 
 Here's how you'd do something like that:
 ```python
-fn = visnet1d.get_static_function(out_mat, t, axis=0)
+my_outputs = visnet1d.get_static_function(out_mat, t, axis=0)
 ```
 First use the inbuilt function `get_static_function()` to handle static outputs.
 This function needs to be passed the 2D output matrix and the value for the x-axis.
@@ -145,7 +145,7 @@ Moreover, as the outputs are static there are no function inputs so we can do aw
 This is done like so:
 ```python
 site = visnet.Site(
-    my_function,
+    my_outputs,
     my_boundaries,
     input_dict_list=None,
 )
