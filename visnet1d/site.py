@@ -51,12 +51,16 @@ class Site:
         self.ylab = kwargs.get('ylab', "Time (s)")
         self.title = kwargs.get('title', "Signal")
 
+        # Defines static methods/attributes
         self.app = Dash(__name__)
         self.input_dict_list = input_dict_list
         self.function = function
         self.boundaries = boundaries
 
+        # Defines dynamic methods/attributes
         self.function_kwargs = get_kwargs(input_dict_list)
+        self.loc_slider_vals = dict()
+        self.loc_keys = []
 
         locs = list(boundaries.keys())
         loc_dd_id = "loc-dropdown"
@@ -126,22 +130,32 @@ class Site:
 
         @self.app.callback(
             Output(loc_radio_id, "options"),
+            Output(loc_radio_id, "value"),
             Input(loc_dd_id, "value"),
         )
         def _update_radio_options(loc_options):
-            return loc_options
+            if not isinstance(loc_options, list):
+                loc_options = [loc_options]
+            return loc_options, loc_options[-1]
 
         @self.app.callback(
             Output('graph-x', 'figure'),
             Input('slider-x', 'value'),
+            Input(loc_radio_id, 'value'),
+            Input(loc_dd_id, 'value'),
             *inputs,
         )
-        def _get_figure_x(x, *input_kwarg_values): # pylint: disable=invalid-name
+        def _get_figure_x(x, selected_loc_key, loc_keys, *input_kwarg_values): # pylint: disable=invalid-name
             """Plots the figure with up to date values"""
 
             # Updates internal variables
             self.update_kwargs(input_kwarg_keys, input_kwarg_values)
             self.x = x
+            self.loc_slider_vals[selected_loc_key] = x
+            if isinstance(loc_keys, list):
+                self.loc_keys = loc_keys
+            else:
+                self.loc_keys = [loc_keys]
 
             if self.plot is None:
                 return self._plot()
@@ -183,12 +197,15 @@ class Site:
             fig (plotly figure) : Figure to displayed to the site.
         """
 
-        y, x = self.function(self.x, **self.function_kwargs)    # pylint: disable=invalid-name
-        data = pd.DataFrame({
-            self.xlab : x,
-            self.ylab : y,
-        })
-        fig = data.plot(x=self.xlab, y=self.ylab, title=self.title, kind='line')
+        data = dict()
+        for i, key in enumerate(self.loc_keys):
+            # pylint: disable=invalid-name
+            y, x = self.function(self.loc_slider_vals[key], **self.function_kwargs)
+            if i == 0:
+                data[self.xlab] = x
+            data[key] = y
+        df = pd.DataFrame(data)
+        fig = df.plot(x=self.xlab, y=self.loc_keys, title=self.title, kind='line')
 
         return fig
 
