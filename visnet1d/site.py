@@ -58,6 +58,7 @@ class Site:
         self.function = function
         self.boundaries = boundaries
 
+        # Sets up a dummpy input which will be hidden.
         if input_dict_list is None:
             input_dict_list = [{"name" : "", "id": "foo", "value" : '', "type" : "hidden"}]
 
@@ -118,6 +119,7 @@ class Site:
             Input(loc_radio_id, 'value'),
         )
         def _set_slider_range(loc_key):
+            """Gets the slider range along with the selected slider value"""
             v_start, v_end = get_relative_x(*boundaries[loc_key])
             try:
                 v_selected = self.loc_slider_vals[loc_key]
@@ -132,6 +134,7 @@ class Site:
             Input(loc_dd_id, 'value'),
         )
         def _update_slider(x_pos, selected_loc_key, loc_keys):
+            """Display the percentage along the location"""
             v_start, v_end = get_relative_x(*boundaries[selected_loc_key])
             self.loc_percentages[selected_loc_key] = (x_pos - v_start) / (v_end - v_start) * 100
             if not isinstance(loc_keys, list):
@@ -145,6 +148,7 @@ class Site:
             Input(loc_dd_id, "value"),
         )
         def _update_radio_options(loc_options):
+            """Updates the list of selected locations"""
             if not isinstance(loc_options, list):
                 loc_options = [loc_options]
             return loc_options, loc_options[-1]
@@ -202,7 +206,7 @@ class Site:
         return self.app.run_server(**kwargs)
 
     def _plot(self):
-        """ Plots the graph with fixed x
+        """ Plots the graph
 
         Returns:
             fig (plotly figure) : Figure to displayed to the site.
@@ -263,5 +267,5 @@ def get_static_function(output_mat, t, axis=0):
     def fn(x, **kwargs):
         if axis == 0:
             return output_mat[int(x), :], t
-        return output_mat[:, int(x)]
+        return output_mat[:, int(x)], t
     return fn
