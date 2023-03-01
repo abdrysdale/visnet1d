@@ -60,6 +60,7 @@ class Site:
         # Defines dynamic methods/attributes
         self.function_kwargs = get_kwargs(input_dict_list)
         self.loc_slider_vals = dict()
+        self.loc_percentages = dict()
         self.loc_keys = []
 
         locs = list(boundaries.keys())
@@ -122,11 +123,15 @@ class Site:
             Output('slider-x-label', 'children'),
             Input('slider-x', 'value'),
             Input(loc_radio_id, 'value'),
+            Input(loc_dd_id, 'value'),
         )
-        def _update_slider(x_pos, loc_key):
-            v_start, v_end = get_relative_x(*boundaries[loc_key])
-            x_percentage = (x_pos - v_start) / (v_end - v_start) * 100
-            return f"x = {x_percentage:.0f}%"
+        def _update_slider(x_pos, selected_loc_key, loc_keys):
+            v_start, v_end = get_relative_x(*boundaries[selected_loc_key])
+            self.loc_percentages[selected_loc_key] = (x_pos - v_start) / (v_end - v_start) * 100
+            if not isinstance(loc_keys, list):
+                loc_keys = [loc_keys]
+            rtn_str = [f"{key} = {self.loc_percentages[key]:.0f}%" for key in loc_keys]
+            return ", ".join(rtn_str)
 
         @self.app.callback(
             Output(loc_radio_id, "options"),
