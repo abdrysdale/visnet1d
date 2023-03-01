@@ -4,7 +4,7 @@
 from dash import Dash, dcc, html, Input, Output
 import plotly.express as px
 
-def inputs_from_dict_list(input_list, style=None):
+def inputs_from_dict_list(input_list, style=None): 
     """Gets an input layout from a list of dictionary
 
     Args: 
@@ -15,7 +15,6 @@ def inputs_from_dict_list(input_list, style=None):
             type (str) : Type of the value.
         style (dict) : The default style for the dash.html.Div object.
             Default to None.
-
     Returns:
         input_layout (Dash html object) : A Dash html div object.
     """
