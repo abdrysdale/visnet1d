@@ -2,9 +2,9 @@
 
 1. Fork on GitLab.
 2. Clone your fork locally locally with:
-    ``git clone git@gitlab.com:abdrysdale/vis-vasc.git``
-3. Follow the installation instructions outlined in the [README](README.rst).
-4. A list of outstanding feature requests and bugs can be found on our GitLab [issue tracker](https://gitlab.com/abdrysdale/ffr-cfd/-/issues>).
+    ``git clone git@gitlab.com:abdrysdale/visnet1d.git``
+3. Follow the installation instructions outlined in the [README](README.md).
+4. A list of outstanding feature requests and bugs can be found on our GitLab [issue tracker](https://gitlab.com/abdrysdale/visnet1d/-/issues>).
    - Pick an unassigned issue and comment that you are going to do it.
    - Your GitLab personal label will then be assigned to that issue.
    - Feel free to submit new issues too!
