@@ -31,7 +31,7 @@ fn = visnet1d.get_static_function(out_mat, t, axis=0)
 site = visnet1d.Site(
         fn,                     # Function to plot.
         boundaries,             # Locations to select.
-        input_dict_list=None,   # List of function inputs (each input has it's own dictionary).
+        input_dict_list=None,   # Set to None as the function requires no inputs.
         xlab="Time (s)",        # X-axis label
         ylab="Response",        # Y-axis label
         title="My title",       # Title
