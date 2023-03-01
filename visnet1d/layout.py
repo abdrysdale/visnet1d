@@ -21,8 +21,9 @@ def inputs_from_dict_list(input_list, style=None):
 
     input_fields = []
     for dict_item in input_list:
+        input_name = f"{dict_item['name']}: " if len(dict_item['name']) > 0 else ""
         field = html.Div([
-            f"{dict_item['name']}: ",
+            input_name,
             dcc.Input(id=dict_item["id"], value=dict_item["value"], type=dict_item["type"]),
         ])
         input_fields.append(field)

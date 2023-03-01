@@ -82,9 +82,9 @@ class Site:
                 visnet1d.layout.inputs_from_dict_list(
                     input_dict_list, style={'padding':10, 'flex':1},
                 ),
-            ], style={'padding':10, 'flex':1}),
+            ], style={'padding':10, 'width': '20vw'}),
             html.Div([
-                html.H1("Graph"),
+                html.H1("VisNet1D", style = {'textAlign': 'center'}),
                 html.Div([
                     html.Label('X position'),
                     dcc.Slider(
@@ -102,10 +102,10 @@ class Site:
                     ),
                 ]),
                 html.Div([
-                    dcc.Graph(id='graph-x'),
+                    dcc.Graph(id='graph-x', config={"editable" : True}),
                 ]),
-            ], style={'padding':10, 'flex':1}),
-        ], style={'display': 'flex', 'flex-direction': 'row'})
+            ], style={'padding':10, 'width': '80vw'}),
+        ], style={'display': 'flex', 'flex-direction': 'col'})
 
         inputs = [Input(item["id"], 'value') for item in input_dict_list]
         input_kwarg_keys = [item["id"] for item in input_dict_list]
@@ -216,7 +216,13 @@ class Site:
                 data[self.xlab] = x
             data[key] = y
         df = pd.DataFrame(data)
-        fig = df.plot(x=self.xlab, y=self.loc_keys, title=self.title, kind='line')
+        fig = df.plot(
+                x=self.xlab, 
+                y=self.loc_keys, 
+                title=self.title, 
+                kind='line',
+                labels=dict(value=self.ylab, variable="Location"),
+                )
 
         return fig
 
