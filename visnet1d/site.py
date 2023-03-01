@@ -76,7 +76,7 @@ class Site:
                 ),
             ], style={'padding':10, 'flex':1}),
             html.Div([
-                html.H1("Graphs"),
+                html.H1("Graph"),
                 html.Div([
                     html.Label('X position'),
                     dcc.Slider(
@@ -87,7 +87,11 @@ class Site:
                         id="slider-x",
                     ),
                     html.Div(id="slider-x-label"),
-                    dcc.RadioItems(options=selected_locs, value=selected_locs[0], id=loc_radio_id, inline=True),
+                    dcc.Dropdown(
+                        selected_locs, 
+                        selected_locs[0], 
+                        id=loc_radio_id, 
+                    ),
                 ]),
                 html.Div([
                     dcc.Graph(id='graph-x'),
@@ -103,14 +107,12 @@ class Site:
             Output('slider-x', 'min'),
             Output('slider-x', 'max'),
             Output('slider-x', 'value'),
-            Output('radio-locs', 'options'),
             Input(loc_radio_id, 'value'),
         )
         def _set_slider_range(loc_key):
             v_start, v_end = get_relative_x(*boundaries[loc_key])
             v_mid = (v_end - v_start) / 2
-
-            return v_start, v_end, v_mid, loc_key
+            return v_start, v_end, v_mid
 
         @self.app.callback(
             Output('slider-x-label', 'children'),
@@ -123,12 +125,11 @@ class Site:
             return f"x = {x_percentage:.0f}%"
 
         @self.app.callback(
-            Output(loc_radio_id, 'options'),
-            Output(loc_radio_id, 'value'),
-            Input(loc_dd_id, 'value'),
+            Output(loc_radio_id, "options"),
+            Input(loc_dd_id, "value"),
         )
-        def _update_radio(selected_locs):
-            return selected_locs, selected_locs[-1]
+        def _update_radio_options(loc_options):
+            return loc_options
 
         @self.app.callback(
             Output('graph-x', 'figure'),
