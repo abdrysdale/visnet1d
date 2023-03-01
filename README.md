@@ -166,7 +166,7 @@ site = visnet.Site(
 ```
 ## Examples
 
-For full examples see the `examples/` directory.
+For full examples see the [examples/](examples/) directory.
 
 ## Contributing
 
