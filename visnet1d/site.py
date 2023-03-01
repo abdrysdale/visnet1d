@@ -42,6 +42,9 @@ class Site:
             title (str, optional) : The title of the plot. Defaults to "signal".
         """
 
+        # Sets pandas plotting backend
+        pd.options.plotting.backend = "plotly"
+
         # Loads keyword arguments
         self.plot = kwargs.get('plot', None)
         self.xlab = kwargs.get('xlab', "Value")
@@ -172,7 +175,7 @@ class Site:
             self.xlab : x,
             self.ylab : y,
         })
-        fig = px.line(data, x=self.xlab, y=self.ylab, title=self.title)
+        fig = data.plot(x=self.xlab, y=self.ylab, title=self.title, kind='line')
 
         return fig
 
