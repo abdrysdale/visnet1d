@@ -42,21 +42,31 @@ class Site:
             title (str, optional) : The title of the plot. Defaults to "signal".
         """
 
+        # Sets pandas plotting backend
+        pd.options.plotting.backend = "plotly"
+
         # Loads keyword arguments
         self.plot = kwargs.get('plot', None)
         self.xlab = kwargs.get('xlab', "Value")
         self.ylab = kwargs.get('ylab', "Time (s)")
         self.title = kwargs.get('title', "Signal")
 
+        # Defines static methods/attributes
         self.app = Dash(__name__)
         self.input_dict_list = input_dict_list
         self.function = function
         self.boundaries = boundaries
 
+        # Defines dynamic methods/attributes
         self.function_kwargs = get_kwargs(input_dict_list)
+        self.loc_slider_vals = dict()
+        self.loc_percentages = dict()
+        self.loc_keys = []
 
         locs = list(boundaries.keys())
         loc_dd_id = "loc-dropdown"
+        loc_radio_id = "radio-locs"
+        selected_locs = [locs[0]]
 
 
         self.app.layout = html.Div([
@@ -64,14 +74,14 @@ class Site:
                 html.H1("Inputs"),
                 html.Div([
                     "Location: ",
-                    dcc.Dropdown(locs, locs[0], id=loc_dd_id),
+                    dcc.Dropdown(locs, locs[0], id=loc_dd_id, multi=True),
                 ]),
                 visnet1d.layout.inputs_from_dict_list(
                     input_dict_list, style={'padding':10, 'flex':1}
                 ),
             ], style={'padding':10, 'flex':1}),
             html.Div([
-                html.H1("Graphs"),
+                html.H1("Graph"),
                 html.Div([
                     html.Label('X position'),
                     dcc.Slider(
@@ -82,6 +92,11 @@ class Site:
                         id="slider-x",
                     ),
                     html.Div(id="slider-x-label"),
+                    dcc.Dropdown(
+                        selected_locs, 
+                        selected_locs[0], 
+                        id=loc_radio_id, 
+                    ),
                 ]),
                 html.Div([
                     dcc.Graph(id='graph-x'),
@@ -97,35 +112,58 @@ class Site:
             Output('slider-x', 'min'),
             Output('slider-x', 'max'),
             Output('slider-x', 'value'),
-            Input(loc_dd_id, 'value'),
+            Input(loc_radio_id, 'value'),
         )
         def _set_slider_range(loc_key):
             v_start, v_end = get_relative_x(*boundaries[loc_key])
-            v_mid = (v_end - v_start) / 2
-
-            return v_start, v_end, v_mid
+            try:
+                v_selected = self.loc_slider_vals[loc_key]
+            except KeyError:
+                v_selected = (v_end - v_start) / 2
+            return v_start, v_end, v_selected
 
         @self.app.callback(
             Output('slider-x-label', 'children'),
             Input('slider-x', 'value'),
+            Input(loc_radio_id, 'value'),
             Input(loc_dd_id, 'value'),
         )
-        def _update_slider(x_pos, loc_key):
-            v_start, v_end = get_relative_x(*boundaries[loc_key])
-            x_percentage = (x_pos - v_start) / (v_end - v_start) * 100
-            return f"x = {x_percentage:.0f}%"
+        def _update_slider(x_pos, selected_loc_key, loc_keys):
+            v_start, v_end = get_relative_x(*boundaries[selected_loc_key])
+            self.loc_percentages[selected_loc_key] = (x_pos - v_start) / (v_end - v_start) * 100
+            if not isinstance(loc_keys, list):
+                loc_keys = [loc_keys]
+            rtn_str = [f"{key} = {self.loc_percentages[key]:.0f}%" for key in loc_keys]
+            return ", ".join(rtn_str)
+
+        @self.app.callback(
+            Output(loc_radio_id, "options"),
+            Output(loc_radio_id, "value"),
+            Input(loc_dd_id, "value"),
+        )
+        def _update_radio_options(loc_options):
+            if not isinstance(loc_options, list):
+                loc_options = [loc_options]
+            return loc_options, loc_options[-1]
 
         @self.app.callback(
             Output('graph-x', 'figure'),
             Input('slider-x', 'value'),
+            Input(loc_radio_id, 'value'),
+            Input(loc_dd_id, 'value'),
             *inputs,
         )
-        def _get_figure_x(x, *input_kwarg_values): # pylint: disable=invalid-name
+        def _get_figure_x(x, selected_loc_key, loc_keys, *input_kwarg_values): # pylint: disable=invalid-name
             """Plots the figure with up to date values"""
 
             # Updates internal variables
             self.update_kwargs(input_kwarg_keys, input_kwarg_values)
             self.x = x
+            self.loc_slider_vals[selected_loc_key] = x
+            if isinstance(loc_keys, list):
+                self.loc_keys = loc_keys
+            else:
+                self.loc_keys = [loc_keys]
 
             if self.plot is None:
                 return self._plot()
@@ -167,12 +205,15 @@ class Site:
             fig (plotly figure) : Figure to displayed to the site.
         """
 
-        y, x = self.function(self.x, **self.function_kwargs)    # pylint: disable=invalid-name
-        data = pd.DataFrame({
-            self.xlab : x,
-            self.ylab : y,
-        })
-        fig = px.line(data, x=self.xlab, y=self.ylab, title=self.title)
+        data = dict()
+        for i, key in enumerate(self.loc_keys):
+            # pylint: disable=invalid-name
+            y, x = self.function(self.loc_slider_vals[key], **self.function_kwargs)
+            if i == 0:
+                data[self.xlab] = x
+            data[key] = y
+        df = pd.DataFrame(data)
+        fig = df.plot(x=self.xlab, y=self.loc_keys, title=self.title, kind='line')
 
         return fig
 
