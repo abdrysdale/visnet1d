@@ -134,10 +134,10 @@ boundaries = {     # Locations can be selected from a drop-down menu
 }
 
 site = visnet1d.Site(
-        input_dict_list,    # List of function inputs (each input has it's own dictionary).
         dist_foobar,        # Function to plot.
-        boundaries,        # Vessel locations to select.
-        plot=plot_x,      # Function for plotting with static x.
+        boundaries,         # Vessel locations to select.
+        input_dict_list,    # List of function inputs (each input has it's own dictionary).
+        plot=plot_x,        # Function for plotting with static x.
 )
 
 # Runs the server with the default arguments - same as site.run()

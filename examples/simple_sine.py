@@ -49,9 +49,9 @@ boundaries = {     # Locations can be selected from a drop-down menu
 }
 
 site = visnet1d.Site(
-        input_dict_list,    # List of function inputs (each input has it's own dictionary).
         foobar,             # Function to plot.
         boundaries,         # Locations to select.
+        input_dict_list,    # List of function inputs (each input has it's own dictionary).
         xlab="Time (s)",    # X-axis label
         ylab="Response",    # Y-axis label
         title="My title",   # Title

@@ -19,21 +19,22 @@ import visnet1d
 class Site:
     """Site class that handles the dash web app"""
 
-    def __init__(self, input_dict_list, function, boundaries, **kwargs):
+    def __init__(self, function, boundaries, input_dict_list=None, **kwargs):
         """ Initialises a site to visualise a vasculature network.
 
         Args:
-            input_list (list) : A list of dictionaries where each dictionary has the fields:
-                name (str) : Name of variable to be displayed to site.
-                id (str) : Name to be passed to the function (also used as ID).
-                value (object) : Default value to be displayed to site.
-                type (str) : Type of the value.
             function (object) : A function that takes a set of kwarg arguments and produces an
                 output.
             boundaries (dict) : A dictionary of each location's start and end.
                 Expected as a dictionary with:
                     "location name" : [start, end]
                 for each location / edge.
+            input_dict_list (list, optional) : A list of dictionaries where each dictionary has the fields:
+                name (str) : Name of variable to be displayed to site.
+                id (str) : Name to be passed to the function (also used as ID).
+                value (object) : Default value to be displayed to site.
+                type (str) : Type of the value.
+                If None, doesn't display any inputs. Defaults to None.
         kwargs:
             plot (function, optional) : The function to plot the graph.
                 Defaults to visnet1d.site._plot_x().
@@ -57,6 +58,9 @@ class Site:
         self.function = function
         self.boundaries = boundaries
 
+        if input_dict_list is None:
+            input_dict_list = [{"name" : "", "id": "foo", "value" : '', "type" : "hidden"}]
+
         # Defines dynamic methods/attributes
         self.function_kwargs = get_kwargs(input_dict_list)
         self.loc_slider_vals = dict()
@@ -68,7 +72,6 @@ class Site:
         loc_radio_id = "radio-locs"
         selected_locs = [locs[0]]
 
-
         self.app.layout = html.Div([
             html.Div([
                 html.H1("Inputs"),
@@ -77,7 +80,7 @@ class Site:
                     dcc.Dropdown(locs, locs[0], id=loc_dd_id, multi=True),
                 ]),
                 visnet1d.layout.inputs_from_dict_list(
-                    input_dict_list, style={'padding':10, 'flex':1}
+                    input_dict_list, style={'padding':10, 'flex':1},
                 ),
             ], style={'padding':10, 'flex':1}),
             html.Div([
