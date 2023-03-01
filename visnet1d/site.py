@@ -116,8 +116,11 @@ class Site:
         )
         def _set_slider_range(loc_key):
             v_start, v_end = get_relative_x(*boundaries[loc_key])
-            v_mid = (v_end - v_start) / 2
-            return v_start, v_end, v_mid
+            try:
+                v_selected = self.loc_slider_vals[loc_key]
+            except KeyError:
+                v_selected = (v_end - v_start) / 2
+            return v_start, v_end, v_selected
 
         @self.app.callback(
             Output('slider-x-label', 'children'),
