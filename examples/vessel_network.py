@@ -31,5 +31,8 @@ site = visnet1d.Site(
     xlab="Time (s)",
     ylab="Pressure kPa",
     title="Arterial Vessel Pressures",
+    gwidth=65,                      # Sets the width of the graph to 65% of the screen width.
+    image="examples/diagram.png",   # Displays an image under the inputs (useful for visualising the network).
+    iheight=80,                     # Sets the height of the image to 80% of the screen height.
 )
 site.run(host="127.0.0.1", port="8050", debug=False)

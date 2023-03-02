@@ -164,6 +164,29 @@ site = visnet.Site(
     title=my_title,
 )
 ```
+
+Moreover, the width of the graph itself can be controlled by using:
+```python
+site = visnet.Site(
+    my_function,
+    my_boundaries,
+    my_input_dictionary_list,
+    gwidth=80, # This sets the width of the graph to be 80% of the screen width.
+)
+
+```
+
+It is also possible to display an optional image underneath the input section to aid network visualisation:
+```python
+site = visnet.Site(
+    my_function,
+    my_boundaries,
+    my_input_dictionary_list,
+    image='path/to/my/image.png'    # Any Pillow supported image format can be used
+    iheight=80,                     # Adjusts the image height to be 80% of the screen height.
+)
+```
+
 ## Examples
 
 For full examples see the [examples/](examples/) directory.

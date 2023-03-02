@@ -7,7 +7,6 @@ pkgs.mkShell {
     pkgs.python310Packages.pandas
   ];
   shellHook = ''
-	alias gci="./hooks/pre-commit && git commit -n"
-    alias run="poetry run python"
+    poetry shell
 	'';
 }

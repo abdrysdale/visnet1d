@@ -4,6 +4,7 @@
 # Python imports
 import sys
 import os
+import base64
 
 # Module imports
 import numpy as np
@@ -41,6 +42,12 @@ class Site:
             xlab (str, optional) : The label for the x-axis. Defaults to "Value".
             ylab (str, optional) : The label for the y-ayis. Defaults to "Value".
             title (str, optional) : The title of the plot. Defaults to "signal".
+            gwidth (int, optional) : The percentage of screen width occupied by the graph.
+                Defaults to 70.
+            image (str, optional) : Path to the image to load under the inputs section.
+                If None, no image will be displayed. Defaults to None.
+            iheight (int, optional) : The percentage of the screen height occupied by the image.
+                Defaults to 80.
         """
 
         # Sets pandas plotting backend
@@ -51,6 +58,10 @@ class Site:
         self.xlab = kwargs.get('xlab', "Value")
         self.ylab = kwargs.get('ylab', "Time (s)")
         self.title = kwargs.get('title', "Signal")
+
+        gwidth = kwargs.get('gwidth', 70)
+        image = kwargs.get('image', None)
+        iheight = kwargs.get('iheight', 80)
 
         # Defines static methods/attributes
         self.app = Dash(__name__)
@@ -83,7 +94,8 @@ class Site:
                 visnet1d.layout.inputs_from_dict_list(
                     input_dict_list, style={'padding':10, 'flex':1},
                 ),
-            ], style={'padding':10, 'width': '20vw'}),
+                visnet1d.layout.format_image(image, height=iheight),
+            ], style={'padding':10, 'width': f"{100 - gwidth}vw"}, draggable=True),
             html.Div([
                 html.H1("VisNet1D", style = {'textAlign': 'center'}),
                 html.Div([
@@ -103,9 +115,12 @@ class Site:
                     ),
                 ]),
                 html.Div([
-                    dcc.Graph(id='graph-x', config={"editable" : True}),
+                    dcc.Graph(
+                        id='graph-x', 
+                        config={"editable" : True, "modeBarButtonsToAdd" : ["hoverCompareCartesian"]},
+                    ),
                 ]),
-            ], style={'padding':10, 'width': '80vw'}),
+            ], style={'padding':10, 'width': f"{gwidth}vw"}, draggable=True),
         ], style={'display': 'flex', 'flex-direction': 'col'})
 
         inputs = [Input(item["id"], 'value') for item in input_dict_list]
