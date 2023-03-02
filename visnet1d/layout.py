@@ -44,7 +44,6 @@ def format_image(path, height=80):
             "eraseshape",
             "orbitRotation",
         ],
-        #"fillFrame" : True,
     }
     fig = px.imshow(Image.open(path))
     fig.update_xaxes(showticklabels=False)
