@@ -3,6 +3,7 @@
 # Module imports
 from dash import Dash, dcc, html, Input, Output
 import plotly.express as px
+from PIL import Image
 
 def inputs_from_dict_list(input_list, style=None): 
     """Gets an input layout from a list of dictionary
@@ -29,3 +30,24 @@ def inputs_from_dict_list(input_list, style=None):
         input_fields.append(field)
 
     return html.Div(input_fields, style=style)
+
+def format_image(path, height=80):
+    if path is None:
+        return html.Div()
+    config = {
+        "modeBarButtonsToAdd": [
+            "drawline",
+            "drawopenpath",
+            "drawclosedpath",
+            "drawcircle",
+            "drawrect",
+            "eraseshape",
+            "orbitRotation",
+        ],
+        #"fillFrame" : True,
+    }
+    fig = px.imshow(Image.open(path))
+    fig.update_xaxes(showticklabels=False)
+    fig.update_yaxes(showticklabels=False)
+    fig.update_layout(margin=dict(l=0, r=0, b=0, t=0))
+    return dcc.Graph(figure=fig, config=config, style={'height': f"{height}vh"})

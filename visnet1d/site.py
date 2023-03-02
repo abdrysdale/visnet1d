@@ -11,7 +11,6 @@ import numpy as np
 from dash import Dash, dcc, html, Input, Output
 import plotly.express as px
 import pandas as pd
-from PIL import Image
 
 # Local imports
 BASE_PATH = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -43,8 +42,12 @@ class Site:
             xlab (str, optional) : The label for the x-axis. Defaults to "Value".
             ylab (str, optional) : The label for the y-ayis. Defaults to "Value".
             title (str, optional) : The title of the plot. Defaults to "signal".
-            gwidth (int, optional) : The percentage of screen occupied by the graph.
+            gwidth (int, optional) : The percentage of screen width occupied by the graph.
                 Defaults to 70.
+            image (str, optional) : Path to the image to load under the inputs section.
+                If None, no image will be displayed. Defaults to None.
+            iheight (int, optional) : The percentage of the screen height occupied by the image.
+                Defaults to 80.
         """
 
         # Sets pandas plotting backend
@@ -57,6 +60,8 @@ class Site:
         self.title = kwargs.get('title', "Signal")
 
         gwidth = kwargs.get('gwidth', 70)
+        image = kwargs.get('image', None)
+        iheight = kwargs.get('iheight', 80)
 
         # Defines static methods/attributes
         self.app = Dash(__name__)
@@ -78,8 +83,6 @@ class Site:
         loc_dd_id = "loc-dropdown"
         loc_radio_id = "radio-locs"
         selected_locs = [locs[0]]
-        img = Image.open('visnet1d.png')
-        fig = px.imshow(img)
 
         self.app.layout = html.Div([
             html.Div([
@@ -91,7 +94,7 @@ class Site:
                 visnet1d.layout.inputs_from_dict_list(
                     input_dict_list, style={'padding':10, 'flex':1},
                 ),
-                dcc.Graph(figure=fig),
+                visnet1d.layout.format_image(image, height=iheight),
             ], style={'padding':10, 'width': f"{100 - gwidth}vw"}, draggable=True),
             html.Div([
                 html.H1("VisNet1D", style = {'textAlign': 'center'}),
@@ -112,7 +115,10 @@ class Site:
                     ),
                 ]),
                 html.Div([
-                    dcc.Graph(id='graph-x', config={"editable" : True}),
+                    dcc.Graph(
+                        id='graph-x', 
+                        config={"editable" : True, "modeBarButtonsToAdd" : ["hoverCompareCartesian"]},
+                    ),
                 ]),
             ], style={'padding':10, 'width': f"{gwidth}vw"}, draggable=True),
         ], style={'display': 'flex', 'flex-direction': 'col'})
