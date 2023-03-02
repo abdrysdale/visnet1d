@@ -4,12 +4,14 @@
 # Python imports
 import sys
 import os
+import base64
 
 # Module imports
 import numpy as np
 from dash import Dash, dcc, html, Input, Output
 import plotly.express as px
 import pandas as pd
+from PIL import Image
 
 # Local imports
 BASE_PATH = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -41,6 +43,8 @@ class Site:
             xlab (str, optional) : The label for the x-axis. Defaults to "Value".
             ylab (str, optional) : The label for the y-ayis. Defaults to "Value".
             title (str, optional) : The title of the plot. Defaults to "signal".
+            gwidth (int, optional) : The percentage of screen occupied by the graph.
+                Defaults to 70.
         """
 
         # Sets pandas plotting backend
@@ -51,6 +55,8 @@ class Site:
         self.xlab = kwargs.get('xlab', "Value")
         self.ylab = kwargs.get('ylab', "Time (s)")
         self.title = kwargs.get('title', "Signal")
+
+        gwidth = kwargs.get('gwidth', 70)
 
         # Defines static methods/attributes
         self.app = Dash(__name__)
@@ -72,6 +78,8 @@ class Site:
         loc_dd_id = "loc-dropdown"
         loc_radio_id = "radio-locs"
         selected_locs = [locs[0]]
+        img = Image.open('visnet1d.png')
+        fig = px.imshow(img)
 
         self.app.layout = html.Div([
             html.Div([
@@ -83,7 +91,8 @@ class Site:
                 visnet1d.layout.inputs_from_dict_list(
                     input_dict_list, style={'padding':10, 'flex':1},
                 ),
-            ], style={'padding':10, 'width': '20vw'}),
+                dcc.Graph(figure=fig),
+            ], style={'padding':10, 'width': f"{100 - gwidth}vw"}, draggable=True),
             html.Div([
                 html.H1("VisNet1D", style = {'textAlign': 'center'}),
                 html.Div([
@@ -105,7 +114,7 @@ class Site:
                 html.Div([
                     dcc.Graph(id='graph-x', config={"editable" : True}),
                 ]),
-            ], style={'padding':10, 'width': '80vw'}),
+            ], style={'padding':10, 'width': f"{gwidth}vw"}, draggable=True),
         ], style={'display': 'flex', 'flex-direction': 'col'})
 
         inputs = [Input(item["id"], 'value') for item in input_dict_list]
