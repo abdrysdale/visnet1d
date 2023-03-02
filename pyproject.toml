@@ -1,6 +1,6 @@
 [tool.poetry]
 name = "VisNet1D"
-version = "0.1.2"
+version = "0.1.3"
 description = "A visualation tool for 1D networks"
 authors = ["Alex <adrysdale@protonmail.com>"]
 license = "GPLv3+"
