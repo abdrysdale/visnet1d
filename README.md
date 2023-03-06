@@ -34,19 +34,29 @@ Poetry installation instructions can be obtained from [here](https://python-poet
 
 ### Just want to run the examples?
 
-If you just want to run one of the examples, such as the vessel network example:
+#### Preferred method
+
+Install [Docker](https://docs.docker.com/get-docker/) and [Docker Compose](https://docs.docker.com/compose/install/) and then perform the following:
+
+```
+git clone git@gitlab.com:abdrysdale/visnet1d.git
+cd visnet1d
+docker-compose up
+```
+
+And then head to http://0.0.0.0:8080/ on your web browser.
+
+#### Alternative method
+
 ```
 pip install visnet1d
 git clone git@gitlab.com:abdrysdale/visnet1d.git
 cd visnet1d
-```
-
-The run the desired example script with:
-```
 python examples/vessel_network.py
 ```
+
 Naturally replacing `vessel_network.py` with any of the other examples.
-Next, go to `http://127.0.0.1:8050` in your browser and start exploring!
+And then head to http://0.0.0.0:8080/ on your web browser.
 
 
 ## Usage
