@@ -1,0 +1,4 @@
+visnet1d:
+  build: .
+  ports:
+    - '8080:8080'
