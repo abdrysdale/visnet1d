@@ -6,10 +6,19 @@ A simple visualisation tool for 1D networks.
 
 ## Installation
 
+### Use in your project
+
 Python Package Index (PIP):
 ```
 pip install visnet1d
 ```
+
+Poetry:
+```
+poetry add visnet1d
+```
+
+### Use the development version
 
 Git:
 ```
@@ -22,6 +31,23 @@ poetry shell
 Installation instructions for `nix` can be obtained from [here](https://nixos.org/download.html).
 If you don't have and don't want to install nix, it is sufficient to just install poetry and skip the `nix-shell` command.
 Poetry installation instructions can be obtained from [here](https://python-poetry.org/).
+
+### Just want to run the examples?
+
+If you just want to run one of the examples, such as the vessel network example:
+```
+pip install visnet1d
+git clone git@gitlab.com:abdrysdale/visnet1d.git
+cd visnet1d
+```
+
+The run the desired example script with:
+```
+python examples/vessel_network.py
+```
+Naturally replacing `vessel_network.py` with any of the other examples.
+Next, go to `http://127.0.0.1:8050` in your browser and start exploring!
+
 
 ## Usage
 
