@@ -35,4 +35,4 @@ site = visnet1d.Site(
     image="examples/diagram.png",   # Displays an image under the inputs (useful for visualising the network).
     iheight=80,                     # Sets the height of the image to 80% of the screen height.
 )
-site.run(host="127.0.0.1", port="8050", debug=False)
+site.run(host="0.0.0.0", port="8080", debug=False)
